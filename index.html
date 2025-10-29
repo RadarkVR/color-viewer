@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Color Viewer</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; background: #121212; color: #fff; }
+  input[type="file"] { margin-bottom: 20px; }
+  .color-card { display: flex; align-items: center; gap: 10px; padding: 10px; margin-bottom: 10px; background: #1a1a1a; border-radius: 5px; }
+  .color-box { width: 40px; height: 40px; border-radius: 3px; }
+  button { padding: 5px 10px; cursor: pointer; background: #333; color: #fff; border: none; border-radius: 3px; }
+  button:hover { background: #555; }
+</style>
+</head>
+<body>
+
+<h1>JSON Color Viewer</h1>
+<input type="file" id="jsonFile" accept=".json">
+<div id="colorContainer"></div>
+
+<script>
+  const fileInput = document.getElementById('jsonFile');
+  const container = document.getElementById('colorContainer');
+
+  fileInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const text = await file.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      alert('Invalid JSON file');
+      return;
+    }
+
+    container.innerHTML = '';
+    data.forEach(entry => {
+      const card = document.createElement('div');
+      card.className = 'color-card';
+
+      const name = document.createElement('div');
+      name.textContent = entry.name;
+      name.style.flex = '1';
+
+      const primary = document.createElement('div');
+      primary.className = 'color-box';
+      primary.style.background = entry.robot_hex;
+
+      const secondary = document.createElement('div');
+      secondary.className = 'color-box';
+      secondary.style.background = entry.pattern_hex;
+
+      const emission = document.createElement('div');
+      emission.className = 'color-box';
+      emission.style.background = entry.emission_hex;
+
+      const copyBtn = document.createElement('button');
+      copyBtn.textContent = 'Copy';
+      copyBtn.addEventListener('click', () => {
+        const colors = `${entry.robot_hex.slice(1)}, ${entry.pattern_hex.slice(1)}, ${entry.emission_hex.slice(1)}`;
+        navigator.clipboard.writeText(colors);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy', 1000);
+      });
+
+      card.appendChild(name);
+      card.appendChild(primary);
+      card.appendChild(secondary);
+      card.appendChild(emission);
+      card.appendChild(copyBtn);
+
+      container.appendChild(card);
+    });
+  });
+</script>
+
+</body>
+</html>
